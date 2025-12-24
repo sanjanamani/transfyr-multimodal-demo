@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfyr.bio - Lab Data Harmonization Demo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .data-card {
+            transition: all 0.3s ease;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .source-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .cv-badge { background: #dbeafe; color: #1e40af; }
+        .audio-badge { background: #fce7f3; color: #9f1239; }
+        .sensor-badge { background: #d1fae5; color: #065f46; }
+        .equipment-badge { background: #fef3c7; color: #92400e; }
+        .protocol-badge { background: #ede9fe; color: #5b21b6; }
+        
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: absolute;
+            left: -6px;
+            top: 8px;
+        }
+        
+        .severity-critical { color: #dc2626; font-weight: 600; }
+        .severity-warning { color: #f59e0b; font-weight: 600; }
+        .severity-normal { color: #10b981; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const API_BASE = 'http://localhost:8000';
+
+        // Main App Component
+        function App() {
+            const [activeTab, setActiveTab] = useState('search');
+            const [stats, setStats] = useState(null);
+
+            useEffect(() => {
+                fetchStats();
+            }, []);
+
+            const fetchStats = async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/api/stats`);
+                    const data = await response.json();
+                    setStats(data);
+                } catch (error) {
+                    console.error('Error fetching stats:', error);
+                }
+            };
+
+            return (
+                <div className="min-h-screen">
+                    {/* Header */}
+                    <header className="gradient-bg text-white shadow-lg">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h1 className="text-3xl font-bold">Transfyr.bio</h1>
+                                    <p className="text-purple-100 mt-1">Multimodal Lab Data Harmonization</p>
+                                </div>
+                                {stats && (
+                                    <div className="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3">
+                                        <div className="text-sm text-purple-100">Total Events</div>
+                                        <div className="text-2xl font-bold">
+                                            {stats.cv_detections_count + stats.audio_transcripts_count + 
+                                             stats.sensor_readings_count + stats.equipment_logs_count + 
+                                             stats.protocol_deviations_count}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Navigation Tabs */}
+                    <div className="bg-white border-b">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex space-x-8">
+                                <button
+                                    onClick={() => setActiveTab('search')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                                        activeTab === 'search'
+                                            ? 'border-purple-500 text-purple-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                                >
+                                    🔍 Search
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('timeline')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                                        activeTab === 'timeline'
+                                            ? 'border-purple-500 text-purple-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                                >
+                                    📊 Timeline
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('stats')}
+                                    className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                                        activeTab === 'stats'
+                                            ? 'border-purple-500 text-purple-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    }`}
+                                >
+                                    📈 Statistics
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        {activeTab === 'search' && <SearchView />}
+                        {activeTab === 'timeline' && <TimelineView />}
+                        {activeTab === 'stats' && <StatsView stats={stats} />}
+                    </main>
+                </div>
+            );
+        }
+
+        // Search View Component
+        function SearchView() {
+            const [query, setQuery] = useState('');
+            const [results, setResults] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            const handleSearch = async (e) => {
+                e.preventDefault();
+                if (!query.trim()) return;
+
+                setLoading(true);
+                try {
+                    const response = await fetch(`${API_BASE}/api/search?query=${encodeURIComponent(query)}&limit=20`);
+                    const data = await response.json();
+                    setResults(data);
+                } catch (error) {
+                    console.error('Search error:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const quickSearches = [
+                'incubator',
+                'temperature',
+                'door',
+                'alarm',
+                'critical',
+                'centrifuge'
+            ];
+
+            return (
+                <div>
+                    {/* Search Bar */}
+                    <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+                        <form onSubmit={handleSearch}>
+                            <div className="flex gap-4">
+                                <input
+                                    type="text"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder="Search across all data sources..."
+                                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="px-8 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-400 transition-colors font-medium"
+                                >
+                                    {loading ? 'Searching...' : 'Search'}
+                                </button>
+                            </div>
+                        </form>
+
+                        {/* Quick Search Buttons */}
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            <span className="text-sm text-gray-500 mr-2">Quick searches:</span>
+                            {quickSearches.map(term => (
+                                <button
+                                    key={term}
+                                    onClick={() => {
+                                        setQuery(term);
+                                        setTimeout(() => handleSearch({ preventDefault: () => {} }), 100);
+                                    }}
+                                    className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"
+                                >
+                                    {term}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Results */}
+                    {results && (
+                        <div>
+                            <div className="mb-6">
+                                <h2 className="text-2xl font-bold text-gray-900">
+                                    Search Results for "{results.query}"
+                                </h2>
+                                <p className="text-gray-600 mt-1">
+                                    Found {results.total_results} results across all data sources
+                                </p>
+                            </div>
+
+                            {/* CV Detections */}
+                            {results.results.cv_detections.length > 0 && (
+                                <ResultSection
+                                    title="Computer Vision Detections"
+                                    count={results.results.cv_detections.length}
+                                    badge="cv-badge"
+                                >
+                                    {results.results.cv_detections.map((item, idx) => (
+                                        <CVDetectionCard key={idx} data={item} />
+                                    ))}
+                                </ResultSection>
+                            )}
+
+                            {/* Audio Transcripts */}
+                            {results.results.audio_transcripts.length > 0 && (
+                                <ResultSection
+                                    title="Audio Transcripts"
+                                    count={results.results.audio_transcripts.length}
+                                    badge="audio-badge"
+                                >
+                                    {results.results.audio_transcripts.map((item, idx) => (
+                                        <AudioCard key={idx} data={item} />
+                                    ))}
+                                </ResultSection>
+                            )}
+
+                            {/* Sensor Readings */}
+                            {results.results.sensor_readings.length > 0 && (
+                                <ResultSection
+                                    title="Sensor Readings"
+                                    count={results.results.sensor_readings.length}
+                                    badge="sensor-badge"
+                                >
+                                    {results.results.sensor_readings.map((item, idx) => (
+                                        <SensorCard key={idx} data={item} />
+                                    ))}
+                                </ResultSection>
+                            )}
+
+                            {/* Equipment Logs */}
+                            {results.results.equipment_logs.length > 0 && (
+                                <ResultSection
+                                    title="Equipment Logs"
+                                    count={results.results.equipment_logs.length}
+                                    badge="equipment-badge"
+                                >
+                                    {results.results.equipment_logs.map((item, idx) => (
+                                        <EquipmentCard key={idx} data={item} />
+                                    ))}
+                                </ResultSection>
+                            )}
+
+                            {/* Protocol Deviations */}
+                            {results.results.protocol_deviations.length > 0 && (
+                                <ResultSection
+                                    title="Protocol Deviations"
+                                    count={results.results.protocol_deviations.length}
+                                    badge="protocol-badge"
+                                >
+                                    {results.results.protocol_deviations.map((item, idx) => (
+                                        <ProtocolCard key={idx} data={item} />
+                                    ))}
+                                </ResultSection>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Timeline View Component
+        function TimelineView() {
+            const [startTime, setStartTime] = useState('2024-12-24T14:28:00');
+            const [endTime, setEndTime] = useState('2024-12-24T14:32:00');
+            const [timeline, setTimeline] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            const loadTimeline = async () => {
+                setLoading(true);
+                try {
+                    const response = await fetch(
+                        `${API_BASE}/api/timeline?start_time=${startTime}.000&end_time=${endTime}.000`
+                    );
+                    const data = await response.json();
+                    setTimeline(data);
+                } catch (error) {
+                    console.error('Timeline error:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            useEffect(() => {
+                loadTimeline();
+            }, []);
+
+            const presetRanges = [
+                { label: 'Incident (14:28-14:32)', start: '2024-12-24T14:28:00', end: '2024-12-24T14:32:00' },
+                { label: 'Door Open Period (14:14-14:35)', start: '2024-12-24T14:14:00', end: '2024-12-24T14:35:00' },
+                { label: 'Full Experiment (14:00-14:30)', start: '2024-12-24T14:00:00', end: '2024-12-24T14:30:00' }
+            ];
+
+            return (
+                <div>
+                    <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+                        <h2 className="text-xl font-bold mb-4">Timeline Range</h2>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
+                                <input
+                                    type="datetime-local"
+                                    value={startTime}
+                                    onChange={(e) => setStartTime(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">End Time</label>
+                                <input
+                                    type="datetime-local"
+                                    value={endTime}
+                                    onChange={(e) => setEndTime(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 mb-4">
+                            <span className="text-sm text-gray-500 mr-2">Presets:</span>
+                            {presetRanges.map(preset => (
+                                <button
+                                    key={preset.label}
+                                    onClick={() => {
+                                        setStartTime(preset.start);
+                                        setEndTime(preset.end);
+                                    }}
+                                    className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-full"
+                                >
+                                    {preset.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <button
+                            onClick={loadTimeline}
+                            disabled={loading}
+                            className="w-full px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-400 font-medium"
+                        >
+                            {loading ? 'Loading...' : 'Load Timeline'}
+                        </button>
+                    </div>
+
+                    {timeline && (
+                        <div className="bg-white rounded-lg shadow-md p-6">
+                            <h3 className="text-xl font-bold mb-4">
+                                {timeline.event_count} Events
+                            </h3>
+
+                            <div className="relative border-l-2 border-gray-200 ml-4 space-y-6">
+                                {timeline.timeline.map((event, idx) => (
+                                    <TimelineEvent key={idx} event={event} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Stats View Component
+        function StatsView({ stats }) {
+            if (!stats) return <div>Loading...</div>;
+
+            const sourceStats = [
+                { name: 'CV Detections', count: stats.cv_detections_count, color: 'bg-blue-500', badge: 'cv-badge' },
+                { name: 'Audio Transcripts', count: stats.audio_transcripts_count, color: 'bg-pink-500', badge: 'audio-badge' },
+                { name: 'Sensor Readings', count: stats.sensor_readings_count, color: 'bg-green-500', badge: 'sensor-badge' },
+                { name: 'Equipment Logs', count: stats.equipment_logs_count, color: 'bg-yellow-500', badge: 'equipment-badge' },
+                { name: 'Protocol Deviations', count: stats.protocol_deviations_count, color: 'bg-purple-500', badge: 'protocol-badge' }
+            ];
+
+            return (
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {sourceStats.map(source => (
+                            <div key={source.name} className="bg-white rounded-lg shadow-md p-6">
+                                <span className={`source-badge ${source.badge}`}>{source.name}</span>
+                                <div className="text-4xl font-bold mt-4">{source.count}</div>
+                                <div className="text-gray-500 text-sm mt-1">total events</div>
+                            </div>
+                        ))}
+
+                        <div className="bg-white rounded-lg shadow-md p-6 border-2 border-red-200">
+                            <span className="source-badge" style={{background: '#fee2e2', color: '#991b1b'}}>
+                                Critical Events
+                            </span>
+                            <div className="text-4xl font-bold mt-4 text-red-600">{stats.critical_deviations}</div>
+                            <div className="text-gray-500 text-sm mt-1">protocol violations</div>
+                        </div>
+
+                        <div className="bg-white rounded-lg shadow-md p-6 border-2 border-yellow-200">
+                            <span className="source-badge" style={{background: '#fef3c7', color: '#92400e'}}>
+                                Sensor Alerts
+                            </span>
+                            <div className="text-4xl font-bold mt-4 text-yellow-600">{stats.sensor_alerts}</div>
+                            <div className="text-gray-500 text-sm mt-1">warning/alert readings</div>
+                        </div>
+
+                        <div className="bg-white rounded-lg shadow-md p-6">
+                            <div className="text-sm font-medium text-gray-700 mb-2">Experiment Duration</div>
+                            <div className="text-2xl font-bold">
+                                {stats.time_range.start.substring(11, 16)} - {stats.time_range.end.substring(11, 16)}
+                            </div>
+                            <div className="text-gray-500 text-sm mt-1">
+                                {stats.time_range.start.substring(0, 10)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-lg shadow-md p-6">
+                        <h3 className="text-xl font-bold mb-4">About This Demo</h3>
+                        <div className="prose max-w-none">
+                            <p className="text-gray-700 mb-3">
+                                This demonstration showcases multimodal lab data harmonization for a 30-minute cell culture preparation experiment.
+                            </p>
+                            <p className="text-gray-700 mb-3">
+                                <strong>The Incident:</strong> At 14:14, the scientist opened the incubator to retrieve samples but accidentally left the door ajar for over 20 minutes. This caused temperature fluctuations from 37°C down to 33°C and then up to 39.5°C, triggering alarms at 14:30. The scientist noticed the alarm at 14:31 and closed the door at 14:35.
+                            </p>
+                            <p className="text-gray-700">
+                                <strong>Multimodal Evidence:</strong> This single incident is captured across all 5 data sources - computer vision tracking door movements, audio recording the alarm and scientist's realization, sensors measuring temperature/CO2 changes, equipment logs showing alerts, and protocol deviation tracking flagging the critical violation.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Helper Components
+        function ResultSection({ title, count, badge, children }) {
+            return (
+                <div className="mb-8">
+                    <div className="flex items-center gap-3 mb-4">
+                        <h3 className="text-lg font-semibold">{title}</h3>
+                        <span className={`source-badge ${badge}`}>{count} results</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4">
+                        {children}
+                    </div>
+                </div>
+            );
+        }
+
+        function CVDetectionCard({ data }) {
+            return (
+                <div className="data-card bg-white rounded-lg shadow p-4 border-l-4 border-blue-500">
+                    <div className="flex justify-between items-start mb-2">
+                        <span className="source-badge cv-badge">Computer Vision</span>
+                        <span className="text-sm text-gray-500">{new Date(data.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="space-y-1">
+                        <div><strong>Object:</strong> {data.object_class}</div>
+                        <div><strong>Action:</strong> {data.action_detected}</div>
+                        <div><strong>Confidence:</strong> {(data.confidence * 100).toFixed(1)}%</div>
+                        <div className="text-sm text-gray-600">
+                            Frame {data.frame_number} | BBox: [{data.bbox_x1}, {data.bbox_y1}, {data.bbox_x2}, {data.bbox_y2}]
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function AudioCard({ data }) {
+            return (
+                <div className="data-card bg-white rounded-lg shadow p-4 border-l-4 border-pink-500">
+                    <div className="flex justify-between items-start mb-2">
+                        <span className="source-badge audio-badge">Audio</span>
+                        <span className="text-sm text-gray-500">{new Date(data.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="space-y-1">
+                        <div><strong>{data.speaker}:</strong></div>
+                        <div className="italic text-gray-700">"{data.transcript}"</div>
+                        <div className="text-sm text-gray-600">
+                            Event: {data.audio_event} | Confidence: {(data.confidence * 100).toFixed(1)}%
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function SensorCard({ data }) {
+            const statusClass = data.status === 'alert' ? 'severity-critical' : 
+                               data.status === 'warning' ? 'severity-warning' : 'severity-normal';
+            
+            return (
+                <div className="data-card bg-white rounded-lg shadow p-4 border-l-4 border-green-500">
+                    <div className="flex justify-between items-start mb-2">
+                        <span className="source-badge sensor-badge">Sensor</span>
+                        <span className="text-sm text-gray-500">{new Date(data.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="space-y-1">
+                        <div><strong>{data.sensor_id}</strong> ({data.sensor_type})</div>
+                        <div className="text-2xl font-bold">
+                            {data.reading_value} <span className="text-base font-normal">{data.reading_unit}</span>
+                        </div>
+                        <div>
+                            <strong>Location:</strong> {data.location} | 
+                            <strong className={statusClass}> {data.status.toUpperCase()}</strong>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function EquipmentCard({ data }) {
+            return (
+                <div className="data-card bg-white rounded-lg shadow p-4 border-l-4 border-yellow-500">
+                    <div className="flex justify-between items-start mb-2">
+                        <span className="source-badge equipment-badge">Equipment</span>
+                        <span className="text-sm text-gray-500">{new Date(data.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="space-y-1">
+                        <div><strong>{data.equipment_id}</strong> ({data.equipment_type})</div>
+                        <div><strong>Event:</strong> {data.event_type}</div>
+                        <div><strong>State:</strong> {data.state}</div>
+                        <div className="text-sm text-gray-600">
+                            {data.parameters} | Operator: {data.operator_id}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ProtocolCard({ data }) {
+            const severityClass = data.severity === 'critical' ? 'severity-critical' : 
+                                 data.severity === 'low' ? 'severity-warning' : 'severity-normal';
+            
+            return (
+                <div className={`data-card bg-white rounded-lg shadow p-4 border-l-4 ${
+                    data.severity === 'critical' ? 'border-red-500' : 
+                    data.severity === 'low' ? 'border-yellow-500' : 'border-green-500'
+                }`}>
+                    <div className="flex justify-between items-start mb-2">
+                        <span className="source-badge protocol-badge">Protocol</span>
+                        <span className="text-sm text-gray-500">{new Date(data.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="space-y-1">
+                        <div><strong>Step:</strong> {data.protocol_step}</div>
+                        <div><strong>Expected:</strong> {data.expected_action}</div>
+                        <div><strong>Actual:</strong> {data.actual_action}</div>
+                        <div>
+                            <strong>Severity:</strong> <span className={severityClass}>{data.severity.toUpperCase()}</span>
+                        </div>
+                        {data.notes && <div className="text-sm text-gray-600 italic">{data.notes}</div>}
+                    </div>
+                </div>
+            );
+        }
+
+        function TimelineEvent({ event }) {
+            const badgeClass = {
+                'cv_detection': 'cv-badge',
+                'audio': 'audio-badge',
+                'sensor': 'sensor-badge',
+                'equipment': 'equipment-badge',
+                'protocol': 'protocol-badge'
+            }[event.source] || '';
+
+            const dotColor = {
+                'cv_detection': '#3b82f6',
+                'audio': '#ec4899',
+                'sensor': '#10b981',
+                'equipment': '#f59e0b',
+                'protocol': '#8b5cf6'
+            }[event.source] || '#6b7280';
+
+            return (
+                <div className="relative pl-8 pb-6">
+                    <div className="timeline-dot" style={{backgroundColor: dotColor}}></div>
+                    
+                    <div className="bg-gray-50 rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-2">
+                            <span className={`source-badge ${badgeClass}`}>
+                                {event.source.replace('_', ' ')}
+                            </span>
+                            <span className="text-sm font-mono text-gray-600">
+                                {new Date(event.timestamp).toLocaleTimeString()}
+                            </span>
+                        </div>
+                        
+                        <div className="text-sm text-gray-700">
+                            {event.type === 'visual' && (
+                                <div><strong>{event.object}</strong> - {event.action}</div>
+                            )}
+                            {event.type === 'audio' && (
+                                <div><strong>{event.speaker}:</strong> {event.transcript}</div>
+                            )}
+                            {event.type === 'sensor' && (
+                                <div><strong>{event.sensor_id}:</strong> {event.value} {event.unit} ({event.status})</div>
+                            )}
+                            {event.type === 'equipment' && (
+                                <div><strong>{event.equipment_id}:</strong> {event.event} ({event.state})</div>
+                            )}
+                            {event.type === 'protocol' && (
+                                <div>
+                                    <strong>{event.step}:</strong> {event.actual}
+                                    {event.severity === 'critical' && (
+                                        <span className="ml-2 severity-critical">⚠ CRITICAL</span>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

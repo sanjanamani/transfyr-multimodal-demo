@@ -1,0 +1,22 @@
+timestamp,protocol_step,expected_action,actual_action,expected_duration,actual_duration,deviation_type,severity,auto_detected,notes
+2024-12-24T14:00:00.000,step_01_setup,enter_lab_don_ppe,enter_lab_don_ppe,120s,110s,none,normal,true,Within acceptable range
+2024-12-24T14:00:20.000,step_02_bsc,turn_on_biosafety_cabinet,turn_on_biosafety_cabinet,10s,5s,none,normal,true,Equipment activated properly
+2024-12-24T14:01:30.000,step_03_materials,gather_materials,gather_materials,180s,165s,none,normal,true,All materials collected
+2024-12-24T14:03:15.000,step_04_labeling,label_tubes_A_B_C_D,label_tubes_A_B_C_D,120s,135s,timing_minor,low,true,15s over expected but acceptable
+2024-12-24T14:05:10.000,step_05_buffer,add_5ml_PBS_to_each_tube,add_5ml_PBS_to_each_tube,150s,125s,none,normal,true,Efficient transfer technique
+2024-12-24T14:08:20.000,step_06_document,record_volumes_in_notebook,record_volumes_in_notebook,60s,90s,timing_minor,low,true,Extra documentation detail
+2024-12-24T14:10:05.000,step_07_load,load_tubes_into_centrifuge,load_tubes_into_centrifuge,90s,110s,timing_minor,low,true,Careful balancing took extra time
+2024-12-24T14:11:00.000,step_08_params,set_centrifuge_4000rpm_10min_4C,set_centrifuge_4000rpm_10min_4C,30s,20s,none,normal,true,Parameters set correctly
+2024-12-24T14:11:15.000,step_09_start,start_centrifuge,start_centrifuge,5s,3s,none,normal,true,Centrifuge started on time
+2024-12-24T14:14:15.000,step_10_incubator,retrieve_samples_close_door_within_30s,door_left_open,30s,1245s,critical_protocol_violation,critical,true,Door remained open for 20+ minutes
+2024-12-24T14:21:00.000,step_11_centrifuge,wait_for_completion,centrifuge_completed,600s,593s,none,normal,true,Centrifuge completed successfully
+2024-12-24T14:21:15.000,step_12_retrieve,remove_tubes_from_centrifuge,remove_tubes_from_centrifuge,45s,50s,none,normal,true,Careful retrieval
+2024-12-24T14:22:00.000,step_13_supernatant,aspirate_supernatant,aspirate_supernatant,90s,95s,none,normal,true,Complete removal achieved
+2024-12-24T14:23:00.000,step_14_resuspend,add_media_and_resuspend,add_media_and_resuspend,60s,65s,none,normal,true,Thorough resuspension
+2024-12-24T14:25:10.000,step_15_microscopy,prepare_slide_and_observe,prepare_slide_and_observe,300s,280s,none,normal,true,Efficient slide preparation
+2024-12-24T14:28:00.000,step_16_document,record_observations,record_observations,120s,110s,none,normal,true,Complete documentation
+2024-12-24T14:28:00.000,incident_01,maintain_incubator_temp_37C,temp_exceeded_38C,continuous,570s,temperature_excursion,critical,true,Temperature rose to 39.5C due to open door
+2024-12-24T14:35:00.000,recovery_01,close_incubator_door,door_closed,immediate,1245s,delayed_response,critical,true,Door closure delayed by 20 minutes
+2024-12-24T14:40:00.000,recovery_02,restore_temp_to_37C,temp_restored,300s,290s,none,normal,true,Temperature recovery within expected timeframe
+2024-12-24T14:55:00.000,step_17_cleanup,dispose_waste_clean_surfaces,dispose_waste_clean_surfaces,240s,210s,none,normal,true,Thorough cleanup completed
+2024-12-24T14:56:30.000,step_18_shutdown,turn_off_equipment,turn_off_equipment,90s,70s,none,normal,true,All equipment properly shutdown

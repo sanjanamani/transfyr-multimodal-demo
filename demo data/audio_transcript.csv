@@ -1,0 +1,73 @@
+timestamp,speaker,transcript,confidence,audio_event
+2024-12-24T14:00:05.000,scientist_1,"Beginning cell culture preparation experiment. Today is December 24th, 2024, starting at 2 PM",0.97,speech
+2024-12-24T14:00:25.000,scientist_1,"Turning on biosafety cabinet to establish airflow",0.96,speech
+2024-12-24T14:00:30.000,equipment,"[biosafety cabinet airflow whoosh]",1.0,machine_sound
+2024-12-24T14:01:05.000,scientist_1,"PPE check - gloves and lab coat on",0.95,speech
+2024-12-24T14:01:35.000,scientist_1,"Gathering materials: P1000 pipettes, 15ml tubes, PBS buffer, and media bottles",0.96,speech
+2024-12-24T14:03:20.000,scientist_1,"Labeling four tubes as A, B, C, and D for this experiment",0.94,speech
+2024-12-24T14:04:50.000,scientist_1,"All tubes labeled and ready for media preparation",0.95,speech
+2024-12-24T14:05:12.000,scientist_1,"Adding 5 milliliters PBS buffer to tube A",0.96,speech
+2024-12-24T14:05:55.000,scientist_1,"Transferring 5 mL PBS to tube B",0.95,speech
+2024-12-24T14:06:30.000,scientist_1,"PBS added to tube C",0.94,speech
+2024-12-24T14:07:05.000,scientist_1,"Final tube D now has 5 mL PBS as well",0.96,speech
+2024-12-24T14:07:50.000,scientist_1,"All four tubes prepared with equal volumes",0.95,speech
+2024-12-24T14:08:25.000,scientist_1,"Recording volumes in lab notebook - 5 mL each, total 20 mL PBS used",0.97,speech
+2024-12-24T14:10:08.000,scientist_1,"Loading all four tubes into centrifuge rotor",0.96,speech
+2024-12-24T14:10:50.000,scientist_1,"Balancing tubes opposite each other for proper centrifugation",0.95,speech
+2024-12-24T14:11:02.000,scientist_1,"Setting parameters: 4000 RPM, 10 minutes, temperature 4 degrees Celsius",0.97,speech
+2024-12-24T14:11:18.000,scientist_1,"Starting centrifuge cycle now",0.96,speech
+2024-12-24T14:11:22.000,equipment,"[centrifuge starting whir, accelerating]",1.0,machine_sound
+2024-12-24T14:12:00.000,equipment,"[centrifuge steady hum at full speed]",1.0,machine_sound
+2024-12-24T14:14:05.000,scientist_1,"Going to check on samples in the incubator while centrifuge runs",0.95,speech
+2024-12-24T14:14:18.000,scientist_1,"Opening incubator to retrieve yesterday's samples",0.96,speech
+2024-12-24T14:14:20.000,equipment,"[incubator door seal breaking, hiss]",0.98,environmental_sound
+2024-12-24T14:14:32.000,scientist_1,"Got the plate, heading back to workbench",0.94,speech
+2024-12-24T14:14:52.000,scientist_1,"Centrifuge still running, about 6 minutes left",0.95,speech
+2024-12-24T14:21:02.000,equipment,"[centrifuge decelerating, slowing down]",1.0,machine_sound
+2024-12-24T14:21:08.000,equipment,"[centrifuge stopped, three beeps]",1.0,machine_sound
+2024-12-24T14:21:12.000,scientist_1,"Centrifuge cycle complete",0.97,speech
+2024-12-24T14:21:18.000,scientist_1,"Opening centrifuge to retrieve tubes",0.96,speech
+2024-12-24T14:21:30.000,scientist_1,"Tubes look good, nice pellets formed at the bottom",0.95,speech
+2024-12-24T14:22:05.000,scientist_1,"Carefully aspirating supernatant from tube A",0.96,speech
+2024-12-24T14:22:35.000,scientist_1,"Discarding supernatant into waste container",0.94,speech
+2024-12-24T14:23:05.000,scientist_1,"Adding fresh media to resuspend the pellets",0.95,speech
+2024-12-24T14:23:35.000,scientist_1,"Gently pipetting up and down to resuspend cells",0.96,speech
+2024-12-24T14:25:15.000,scientist_1,"Preparing microscope slide for cell observation",0.95,speech
+2024-12-24T14:25:40.000,scientist_1,"Transferring small sample to slide for counting",0.94,speech
+2024-12-24T14:26:05.000,scientist_1,"Placing slide on microscope stage",0.96,speech
+2024-12-24T14:26:18.000,scientist_1,"Looking at cells under 10X magnification",0.95,speech
+2024-12-24T14:26:45.000,scientist_1,"Adjusting focus to get clear view",0.94,speech
+2024-12-24T14:27:05.000,scientist_1,"Cells look healthy, good morphology visible",0.96,speech
+2024-12-24T14:27:35.000,scientist_1,"Approximately 80% of cells appear viable",0.95,speech
+2024-12-24T14:28:05.000,scientist_1,"Recording observations in notebook",0.96,speech
+2024-12-24T14:28:20.000,scientist_1,"Cell morphology normal, no visible contamination",0.95,speech
+2024-12-24T14:28:35.000,background,"[alarm beeping in distance]",0.87,environmental_sound
+2024-12-24T14:28:50.000,scientist_1,"Temperature data looks consistent throughout",0.94,speech
+2024-12-24T14:30:05.000,equipment,"[incubator alarm beeping loudly]",0.99,alarm_sound
+2024-12-24T14:30:15.000,scientist_1,"What's that alarm?",0.96,speech
+2024-12-24T14:30:20.000,equipment,"[incubator alarm continues]",0.99,alarm_sound
+2024-12-24T14:31:05.000,scientist_1,"Oh no, that's the incubator alarm",0.98,speech
+2024-12-24T14:31:20.000,scientist_1,"Temperature must be out of range, heading over to check",0.97,speech
+2024-12-24T14:31:35.000,scientist_1,"Checking incubator status",0.96,speech
+2024-12-24T14:31:45.000,scientist_1,"The door is ajar! I must not have closed it fully",0.98,speech
+2024-12-24T14:31:55.000,scientist_1,"Temperature shows 39.5 degrees - way too high",0.97,speech
+2024-12-24T14:32:10.000,scientist_1,"This is bad, samples have been exposed to elevated temperature",0.96,speech
+2024-12-24T14:35:03.000,scientist_1,"Door is now fully closed and sealed",0.97,speech
+2024-12-24T14:35:10.000,equipment,"[alarm stops]",0.99,environmental_sound
+2024-12-24T14:35:20.000,scientist_1,"Alarm silenced, monitoring temperature recovery",0.96,speech
+2024-12-24T14:36:00.000,scientist_1,"Temperature dropping back down, currently at 38.1 degrees",0.95,speech
+2024-12-24T14:40:15.000,scientist_1,"Temperature stabilizing around 37 degrees now",0.96,speech
+2024-12-24T14:45:00.000,scientist_1,"Back to normal operating temperature of 37.0 Celsius",0.97,speech
+2024-12-24T14:50:10.000,scientist_1,"Recording incident in experimental log - incubator door left ajar from 14:14 to 14:35",0.98,speech
+2024-12-24T14:50:30.000,scientist_1,"Temperature peaked at 39.5 degrees Celsius",0.96,speech
+2024-12-24T14:50:45.000,scientist_1,"Will need to monitor cell viability closely after this temperature excursion",0.97,speech
+2024-12-24T14:55:10.000,scientist_1,"Beginning cleanup procedures",0.95,speech
+2024-12-24T14:55:35.000,scientist_1,"Disposing of used pipettes and consumables",0.94,speech
+2024-12-24T14:56:05.000,scientist_1,"Wiping down work surfaces with 70% ethanol",0.95,speech
+2024-12-24T14:56:35.000,scientist_1,"Turning off biosafety cabinet",0.96,speech
+2024-12-24T14:56:40.000,equipment,"[biosafety cabinet airflow winding down]",0.98,machine_sound
+2024-12-24T14:57:05.000,scientist_1,"Checking all equipment is powered off properly",0.95,speech
+2024-12-24T14:57:35.000,scientist_1,"Final notes recorded, experiment complete",0.97,speech
+2024-12-24T14:58:00.000,scientist_1,"Despite the temperature incident, cells appeared healthy under microscopy",0.96,speech
+2024-12-24T14:58:20.000,scientist_1,"Will assess cell viability again tomorrow to check for any delayed effects",0.97,speech
+2024-12-24T14:29:05.000,scientist_1,"Experiment wrapping up, all primary observations complete",0.95,speech
